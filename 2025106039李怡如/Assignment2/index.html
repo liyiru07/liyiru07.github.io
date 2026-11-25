@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>李怡如 | 个人博客</title>
+<meta name="description" content="李怡如的个人博客，记录新媒体交互设计的学习笔记、作品与生活随想。">
+<style>
+/* ============ 李怡如的个人博客 · 样式 ============ */
+:root {
+  --bg: #f6f5f1;
+  --bg-soft: #efece5;
+  --card: #ffffff;
+  --ink: #2b2a26;
+  --ink-soft: #6f6b60;
+  --ink-faint: #a09a8c;
+  --accent: #7a8b6f;
+  --accent-deep: #55644c;
+  --line: #e3dfd5;
+  --tag-bg: #ecefe6;
+  --shadow: 0 1px 2px rgba(60, 55, 40, .05), 0 8px 24px rgba(60, 55, 40, .06);
+  --shadow-hover: 0 2px 6px rgba(60, 55, 40, .08), 0 14px 36px rgba(60, 55, 40, .10);
+  --radius: 14px;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --bg: #1d1e1b;
+  --bg-soft: #232520;
+  --card: #262822;
+  --ink: #e6e3d8;
+  --ink-soft: #a5a195;
+  --ink-faint: #77726a;
+  --accent: #a3b894;
+  --accent-deep: #b8cba7;
+  --line: #35372f;
+  --tag-bg: #30332a;
+  --shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.25);
+  --shadow-hover: 0 2px 6px rgba(0,0,0,.3), 0 14px 36px rgba(0,0,0,.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.8;
+  transition: background .35s ease, color .35s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(122, 139, 111, .25); }
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 顶部导航 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.brand .dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-links a {
+  padding: 6px 12px;
+  font-size: 15px;
+  color: var(--ink-soft);
+  border-radius: 8px;
+  transition: color .2s, background .2s;
+}
+.nav-links a:hover { color: var(--ink); background: var(--bg-soft); }
+.nav-links a.active { color: var(--accent-deep); font-weight: 600; }
+.theme-toggle {
+  margin-left: 8px;
+  width: 36px; height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .3s, box-shadow .3s;
+  color: var(--ink);
+}
+.theme-toggle:hover { transform: rotate(30deg); box-shadow: var(--shadow); }
+
+/* ---------- 主体 ---------- */
+main { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 72px 0 56px;
+}
+.avatar {
+  flex-shrink: 0;
+  width: 108px; height: 108px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8fa07e, #5c6b50 60%, #3f4a37);
+  display: flex; align-items: center; justify-content: center;
+  color: #f4f2ea;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hover);
+  border: 4px solid var(--card);
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.hero .tagline {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+html[data-theme="dark"] .btn.primary { color: #1d1e1b; }
+
+/* ---------- 区块标题 ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 28px 0 20px;
+}
+.section-head h2 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.section-head h2::after {
+  content: "";
+  display: inline-block;
+  width: 64px; height: 2px;
+  background: var(--accent);
+  margin-left: 14px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.section-head a { font-size: 14px; color: var(--ink-soft); }
+.section-head a:hover { color: var(--accent-deep); }
+
+/* ---------- 文章卡片 ---------- */
+.post-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  transition: transform .25s ease, box-shadow .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.post-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.post-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.post-card:hover::before { opacity: 1; }
+.post-card h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.post-card h3 a:hover { color: var(--accent-deep); }
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+.post-meta .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag-chip {
+  padding: 2px 10px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--accent-deep);
+  transition: background .2s, transform .2s;
+}
+.tag-chip:hover { background: var(--accent); color: #fff; transform: scale(1.05); }
+html[data-theme="dark"] .tag-chip:hover { color: #1d1e1b; }
+.post-card .excerpt {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+.read-more { font-size: 14px; color: var(--accent-deep); font-weight: 600; }
+.read-more:hover { letter-spacing: 1px; }
+
+/* ---------- 归档时间线 ---------- */
+.archive-year {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  margin: 40px 0 8px;
+}
+.archive-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 6px;
+  border-bottom: 1px dashed var(--line);
+  transition: background .2s, padding-left .25s;
+}
+.archive-item:hover { background: var(--bg-soft); padding-left: 14px; }
+.archive-item time {
+  flex-shrink: 0;
+  font-size: 13.5px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.archive-item .t { font-size: 16px; }
+.archive-item .t:hover { color: var(--accent-deep); }
+.archive-item .tag-chip { margin-left: auto; flex-shrink: 0; }
+
+/* ---------- 标签页 ---------- */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 36px; }
+.tag-pill {
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 15px;
+  box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s, background .2s, color .2s;
+  cursor: pointer;
+}
+.tag-pill span { color: var(--ink-faint); font-size: 13px; margin-left: 4px; }
+.tag-pill:hover, .tag-pill.active {
+  background: var(--accent); color: #fff; transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.tag-pill:hover span, .tag-pill.active span { color: rgba(255,255,255,.8); }
+html[data-theme="dark"] .tag-pill:hover span,
+html[data-theme="dark"] .tag-pill.active span { color: rgba(0,0,0,.55); }
+.tag-group-title { font-size: 15px; font-weight: 700; margin: 24px 0 8px; color: var(--accent-deep); }
+
+/* ---------- 文章页 ---------- */
+.article {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 48px 56px;
+  margin-top: 40px;
+}
+.article-head { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+.article-head h1 {
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.article-body p { margin-bottom: 1.4em; font-size: 16px; }
+.article-body h2 {
+  font-family: var(--serif);
+  font-size: 21px;
+  margin: 2em 0 1em;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent);
+}
+.article-body ul, .article-body ol { margin: 0 0 1.4em 2em; font-size: 16px; }
+.article-body li { margin-bottom: .5em; }
+.article-body blockquote {
+  margin: 1.6em 0;
+  padding: 12px 20px;
+  background: var(--bg-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+}
+.article-body strong { color: var(--accent-deep); }
+.back-home { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--ink-soft); }
+.back-home:hover { color: var(--accent-deep); }
+
+/* ---------- 关于页 ---------- */
+.about-title {
+  font-family: var(--serif);
+  font-size: 38px;
+  font-weight: 700;
+  padding-top: 56px;
+  margin-bottom: 6px;
+}
+.about-sub { color: var(--ink-soft); font-size: 15px; margin-bottom: 32px; }
+.about-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 40px 48px;
+  font-size: 16px;
+}
+.about-card p { margin-bottom: 1.4em; }
+.about-card h2 {
+  font-family: var(--serif);
+  font-size: 21px;
+  margin: 1.8em 0 1em;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent);
+}
+.about-card a { color: var(--accent-deep); border-bottom: 1px solid var(--accent); }
+.about-card ul { margin-left: 1.6em; }
+.about-card li { margin-bottom: .5em; }
+
+/* ---------- RSS 订阅页 ---------- */
+.feed-url-box {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 10px;
+  flex-wrap: wrap;
+}
+.feed-url-box input {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: var(--ink);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+}
+.feed-url-box input:focus { border-color: var(--accent); }
+.feed-hint { font-size: 13.5px; color: var(--ink-faint); line-height: 1.7; }
+.feed-hint code {
+  background: var(--bg-soft);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--accent-deep);
+}
+.feed-list { list-style: none; margin: 0 !important; }
+.feed-list li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 11px 4px;
+  border-bottom: 1px dashed var(--line);
+}
+.feed-list time { flex-shrink: 0; font-size: 13px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.feed-list a { color: var(--ink); border-bottom: none; }
+.feed-list a:hover { color: var(--accent-deep); }
+
+/* ---------- 站内阅读浮层 ---------- */
+.reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(30, 30, 26, .38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility .3s;
+  overflow-y: auto;
+}
+.reader-overlay.show { opacity: 1; visibility: visible; }
+.reader-panel {
+  width: 100%;
+  max-width: 800px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+  transform: translateY(24px) scale(.985);
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  overflow: hidden;
+}
+.reader-overlay.show .reader-panel { transform: translateY(0) scale(1); }
+.reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.reader-close, .reader-open {
+  font-size: 13.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color .2s, background .2s, border-color .2s;
+}
+.reader-close:hover { color: #fff; background: var(--accent); border-color: transparent; }
+.reader-open:hover { color: var(--accent-deep); border-color: var(--accent); }
+.reader-content { padding: 34px 44px 44px; }
+.reader-content .article { border: none; box-shadow: none; padding: 0; margin: 0; background: transparent; }
+.reader-loading { color: var(--ink-faint); font-size: 14px; }
+.reader-content .back-home { display: none; }
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 24px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-faint);
+}
+.site-footer a { color: var(--ink-soft); border-bottom: 1px dotted var(--ink-faint); }
+.site-footer a:hover { color: var(--accent-deep); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  .hero { flex-direction: column; text-align: center; padding: 48px 0 40px; }
+  .hero-actions { justify-content: center; }
+  .article, .about-card { padding: 28px 22px; }
+  .nav-links a { padding: 6px 8px; font-size: 14px; }
+  .hero h1 { font-size: 34px; }
+}
+
+
+/* ================= 单文件视图切换（纯 CSS，无需脚本） ================= */
+.view { display: none; }
+#home { display: block; }
+.view:target { display: block; animation: viewIn .4s cubic-bezier(.22,1,.36,1); }
+body:has(.view:target:not(#home)) #home { display: none; }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.view { scroll-margin-top: 72px; }
+
+/* 导航高亮 */
+body:not(:has(.view:target)) .nav-links a[href="#home"],
+body:has(#home:target) .nav-links a[href="#home"],
+body:has(#archives:target) .nav-links a[href="#archives"],
+body:has(#tags:target) .nav-links a[href="#tags"],
+body:has(#about:target) .nav-links a[href="#about"],
+body:has(#feed:target) .nav-links a[href="#feed"],
+body:has(#feed-raw:target) .nav-links a[href="#feed"] {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+/* 纯 CSS 深色模式 */
+.theme-checkbox { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.theme-toggle { user-select: none; }
+body:has(#themeToggle:checked) {
+  --bg: #1d1e1b;
+  --bg-soft: #232520;
+  --card: #262822;
+  --ink: #e6e3d8;
+  --ink-soft: #a5a195;
+  --ink-faint: #77726a;
+  --accent: #a3b894;
+  --accent-deep: #b8cba7;
+  --line: #35372f;
+  --tag-bg: #30332a;
+  --shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.25);
+  --shadow-hover: 0 2px 6px rgba(0,0,0,.3), 0 14px 36px rgba(0,0,0,.35);
+}
+
+/* 页内锚点卡片 */
+.post-card { display: block; }
+.view .article { margin-top: 32px; }
+.raw-xml {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  font-family: ui-monospace, Consolas, monospace;
+  white-space: pre;
+}
+.tag-group { margin-top: 26px; }
+.tag-group-title { display: flex; align-items: baseline; gap: 8px; }
+.tag-group-title small { color: var(--ink-faint); font-weight: 400; font-size: 12.5px; }
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="#home"><span class="dot"></span>李怡如</a>
+    <nav class="nav-links">
+      <a href="#home">首页</a>
+      <a href="#archives">归档</a>
+      <a href="#tags">标签</a>
+      <a href="#about">关于</a>
+      <a href="#feed">RSS</a>
+      <input type="checkbox" id="themeToggle" class="theme-checkbox">
+      <label for="themeToggle" class="theme-toggle" title="切换深色模式">◐</label>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ 首页 ============ -->
+  <section class="view" id="home">
+    <div class="hero">
+      <div class="avatar">李</div>
+      <div>
+        <h1>李怡如</h1>
+        <p class="tagline">在设计与代码之间，练习把一个想法说得动人。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#about">关于我</a>
+          <a class="btn" href="#feed">RSS 订阅</a>
+          <a class="btn" href="#archives">全部归档 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>最新文章</h2>
+      <a href="#archives">全部归档 →</a>
+    </div>
+
+    <article class="post-card">
+      <h3><a href="#post-interaction-notes">把界面做成一场对话：交互设计课程笔记</a></h3>
+      <div class="post-meta">
+        <time>2026年11月20日</time>
+        <div class="tags"><span class="tag-chip">#交互设计</span><span class="tag-chip">#课程笔记</span></div>
+      </div>
+      <p class="excerpt">好的界面不是一堆按钮的排列，而是一场有来有回的对话。这周课上，老师让我们在三个常用 App 里找「让人舒服的那一瞬间」，我找到了答案。</p>
+      <a class="read-more" href="#post-interaction-notes">阅读全文 →</a>
+    </article>
+    <article class="post-card">
+      <h3><a href="#post-figma">Figma 入门三周记：从临摹到组件</a></h3>
+      <div class="post-meta">
+        <time>2026年11月16日</time>
+        <div class="tags"><span class="tag-chip">#设计工具</span><span class="tag-chip">#Figma</span></div>
+      </div>
+      <p class="excerpt">三周前我连钢笔工具都握不稳，画一条曲线要撤销七八次。今天整理文件时才发现，自己已经有了一整套组件库。把这段路记下来，给同样刚起步的人。</p>
+      <a class="read-more" href="#post-figma">阅读全文 →</a>
+    </article>
+    <article class="post-card">
+      <h3><a href="#post-typography">公众号排版的美学：留白、节奏与呼吸感</a></h3>
+      <div class="post-meta">
+        <time>2026年11月12日</time>
+        <div class="tags"><span class="tag-chip">#排版</span><span class="tag-chip">#新媒体</span></div>
+      </div>
+      <p class="excerpt">我把校公众号近一年的二十篇「十万加」逐屏截图对比，发现它们几乎都遵守着同样的三条规律。排版的目标从来不是好看，而是让人愿意读到最后。</p>
+      <a class="read-more" href="#post-typography">阅读全文 →</a>
+    </article>
+    <article class="post-card">
+      <h3><a href="#post-motion">动效设计中的「恰到好处」：缓动曲线入门</a></h3>
+      <div class="post-meta">
+        <time>2026年11月5日</time>
+        <div class="tags"><span class="tag-chip">#动效</span><span class="tag-chip">#交互设计</span></div>
+      </div>
+      <p class="excerpt">第一次给原型加动画时，我恨不得每个元素都飞进来。老师看完只说了一句：动画不是越多越好，是让界面解释自己。这句话我想了整整一周。</p>
+      <a class="read-more" href="#post-motion">阅读全文 →</a>
+    </article>
+    <article class="post-card">
+      <h3><a href="#post-muji">读《设计中的设计》有感：原研哉的「白」</a></h3>
+      <div class="post-meta">
+        <time>2026年10月28日</time>
+        <div class="tags"><span class="tag-chip">#读书</span><span class="tag-chip">#设计</span></div>
+      </div>
+      <p class="excerpt">原研哉说，白不是一种颜色，而是一种感受性。合上书我才明白，我们作业里最常犯的错误不是加得太少，而是不敢留出空白。</p>
+      <a class="read-more" href="#post-muji">阅读全文 →</a>
+    </article>
+    <article class="post-card">
+      <h3><a href="#post-hello">我的第一篇博客：为什么开始写作</a></h3>
+      <div class="post-meta">
+        <time>2026年10月20日</time>
+        <div class="tags"><span class="tag-chip">#随笔</span></div>
+      </div>
+      <p class="excerpt">新媒体交互设计课的第一个作业，是建一个自己的博客。我对着空白的首页愣了半个晚上，最后想清楚了一件事：把学过的东西讲给别人听，才算真的学会。</p>
+      <a class="read-more" href="#post-hello">阅读全文 →</a>
+    </article>
+  </section>
+
+  <!-- ============ 归档 ============ -->
+  <section class="view" id="archives">
+    <h1 class="about-title">归档</h1>
+    <p class="about-sub">共 6 篇文章，按时间倒序排列。</p>
+<div class="archive-year">2026 年 11 月 · 4 篇</div><a class="archive-item" href="#post-interaction-notes"><time>11月20日</time><span class="t">把界面做成一场对话：交互设计课程笔记</span><span class="tag-chip">#交互设计</span></a><a class="archive-item" href="#post-figma"><time>11月16日</time><span class="t">Figma 入门三周记：从临摹到组件</span><span class="tag-chip">#设计工具</span></a><a class="archive-item" href="#post-typography"><time>11月12日</time><span class="t">公众号排版的美学：留白、节奏与呼吸感</span><span class="tag-chip">#排版</span></a><a class="archive-item" href="#post-motion"><time>11月5日</time><span class="t">动效设计中的「恰到好处」：缓动曲线入门</span><span class="tag-chip">#动效</span></a><div class="archive-year">2026 年 10 月 · 2 篇</div><a class="archive-item" href="#post-muji"><time>10月28日</time><span class="t">读《设计中的设计》有感：原研哉的「白」</span><span class="tag-chip">#读书</span></a><a class="archive-item" href="#post-hello"><time>10月20日</time><span class="t">我的第一篇博客：为什么开始写作</span><span class="tag-chip">#随笔</span></a>
+  </section>
+
+  <!-- ============ 标签 ============ -->
+  <section class="view" id="tags">
+    <h1 class="about-title">标签</h1>
+    <p class="about-sub">共 10 个标签，点击下方任意文章即可阅读。</p>
+    <div class="tag-cloud"><span class="tag-pill">交互设计<span>×2</span></span><span class="tag-pill">课程笔记<span>×1</span></span><span class="tag-pill">设计工具<span>×1</span></span><span class="tag-pill">Figma<span>×1</span></span><span class="tag-pill">排版<span>×1</span></span><span class="tag-pill">新媒体<span>×1</span></span><span class="tag-pill">动效<span>×1</span></span><span class="tag-pill">读书<span>×1</span></span><span class="tag-pill">设计<span>×1</span></span><span class="tag-pill">随笔<span>×1</span></span></div>
+<div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#交互设计<small>2 篇</small></h2></div><a class="archive-item" href="#post-interaction-notes"><span class="t">把界面做成一场对话：交互设计课程笔记</span></a><a class="archive-item" href="#post-motion"><span class="t">动效设计中的「恰到好处」：缓动曲线入门</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#课程笔记<small>1 篇</small></h2></div><a class="archive-item" href="#post-interaction-notes"><span class="t">把界面做成一场对话：交互设计课程笔记</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#设计工具<small>1 篇</small></h2></div><a class="archive-item" href="#post-figma"><span class="t">Figma 入门三周记：从临摹到组件</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#Figma<small>1 篇</small></h2></div><a class="archive-item" href="#post-figma"><span class="t">Figma 入门三周记：从临摹到组件</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#排版<small>1 篇</small></h2></div><a class="archive-item" href="#post-typography"><span class="t">公众号排版的美学：留白、节奏与呼吸感</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#新媒体<small>1 篇</small></h2></div><a class="archive-item" href="#post-typography"><span class="t">公众号排版的美学：留白、节奏与呼吸感</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#动效<small>1 篇</small></h2></div><a class="archive-item" href="#post-motion"><span class="t">动效设计中的「恰到好处」：缓动曲线入门</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#读书<small>1 篇</small></h2></div><a class="archive-item" href="#post-muji"><span class="t">读《设计中的设计》有感：原研哉的「白」</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#设计<small>1 篇</small></h2></div><a class="archive-item" href="#post-muji"><span class="t">读《设计中的设计》有感：原研哉的「白」</span></a></div><div class="tag-group"><div class="tag-group-title"><h2 class="tag-group-title">#随笔<small>1 篇</small></h2></div><a class="archive-item" href="#post-hello"><span class="t">我的第一篇博客：为什么开始写作</span></a></div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section class="view" id="about">
+    <h1 class="about-title">关于</h1>
+    <p class="about-sub">你好，我是李怡如。</p>
+    <div class="about-card">
+      <p>这里是<strong>李怡如</strong>的个人博客，也是我在西北大学《新媒体交互设计》课程上的第一个作品。我会在这里记录<strong>交互设计的学习笔记、新媒体相关的观察，以及一些生活随想</strong>。</p>
+      <p>我始终相信：把学过的东西讲清楚给别人听，才算真正学会。这个博客既是我的作业，也是我练习表达的地方。</p>
+      <h2>我在学什么</h2>
+      <ul>
+        <li>交互设计：反馈、映射、容错，以及「让界面解释自己」</li>
+        <li>新媒体内容：排版、文案节奏与视觉呼吸感</li>
+        <li>设计工具：Figma、原型与动效</li>
+      </ul>
+      <h2>联系方式</h2>
+      <ul>
+        <li>邮箱：<a href="mailto:19929337593@139.com">19929337593@139.com</a></li>
+        <li>学校：西北大学</li>
+      </ul>
+      <h2>关于本站</h2>
+      <p>本站为<strong>单文件静态站点</strong>：HTML 与 CSS 全部内联，页面切换使用纯 CSS 锚点，无需任何脚本或外部资源，双击即可离线打开。同时提供标准 <a href="#feed">RSS 订阅源</a>。</p>
+    </div>
+  </section>
+
+  <!-- ============ RSS ============ -->
+  <section class="view" id="feed">
+    <h1 class="about-title">RSS 订阅</h1>
+    <p class="about-sub">用你习惯的阅读器订阅本站，新文章会自动送到你面前。</p>
+    <div class="about-card">
+      <p>RSS 是一种「不依赖算法」的订阅方式：你订阅的每一个博客，更新都会按时间出现在你的阅读器里，没有推荐、没有广告，也不会漏掉。</p>
+      <h2>订阅地址</h2>
+      <p><code>rss.xml</code>　（部署到网站后即为 <code>你的域名/rss.xml</code>，粘贴到 Feedly、Inoreader、NetNewsWire 等阅读器即可）</p>
+      <h2>最新 6 条订阅内容</h2>
+      <ul class="feed-list">
+        <li><time>2026-11-20</time><a href="#post-interaction-notes">把界面做成一场对话：交互设计课程笔记</a></li><li><time>2026-11-16</time><a href="#post-figma">Figma 入门三周记：从临摹到组件</a></li><li><time>2026-11-12</time><a href="#post-typography">公众号排版的美学：留白、节奏与呼吸感</a></li><li><time>2026-11-05</time><a href="#post-motion">动效设计中的「恰到好处」：缓动曲线入门</a></li><li><time>2026-10-28</time><a href="#post-muji">读《设计中的设计》有感：原研哉的「白」</a></li><li><time>2026-10-20</time><a href="#post-hello">我的第一篇博客：为什么开始写作</a></li>
+      </ul>
+      <h2>订阅源内容</h2>
+      <p><a href="#feed-raw">查看 rss.xml 原文 →</a>　（标准 RSS 2.0 格式，含标题、链接、日期、分类与摘要）</p>
+    </div>
+  </section>
+
+  <!-- ============ RSS 原文 ============ -->
+  <section class="view" id="feed-raw">
+    <h1 class="about-title">rss.xml</h1>
+    <p class="about-sub">这是订阅源的原始内容，浏览器直接打开 XML 时看到的就是它。</p>
+    <pre class="raw-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;rss version=&quot;2.0&quot; xmlns:atom=&quot;http://www.w3.org/2005/Atom&quot;&gt;
+  &lt;channel&gt;
+    &lt;title&gt;李怡如的个人博客&lt;/title&gt;
+    &lt;link&gt;http://localhost/blog/index.html&lt;/link&gt;
+    &lt;description&gt;记录新媒体交互设计的学习笔记、作品与生活随想。&lt;/description&gt;
+    &lt;language&gt;zh-CN&lt;/language&gt;
+    &lt;lastBuildDate&gt;Tue, 24 Nov 2026 19:52:00 +0800&lt;/lastBuildDate&gt;
+    &lt;atom:link href=&quot;http://localhost/blog/rss.xml&quot; rel=&quot;self&quot; type=&quot;application/rss+xml&quot;/&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;把界面做成一场对话：交互设计课程笔记&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-interaction-notes.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-interaction-notes.html&lt;/guid&gt;
+      &lt;pubDate&gt;Fri, 20 Nov 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;交互设计&lt;/category&gt;
+      &lt;category&gt;课程笔记&lt;/category&gt;
+      &lt;description&gt;好的界面不是一堆按钮的排列，而是一场有来有回的对话。记录课堂上学到的反馈、映射与容错三件事。&lt;/description&gt;
+    &lt;/item&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;Figma 入门三周记：从临摹到组件&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-figma.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-figma.html&lt;/guid&gt;
+      &lt;pubDate&gt;Mon, 16 Nov 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;设计工具&lt;/category&gt;
+      &lt;category&gt;Figma&lt;/category&gt;
+      &lt;description&gt;三周前我连钢笔工具都握不稳，现在已经有了一整套自己的组件库。附三条最省时间的技巧。&lt;/description&gt;
+    &lt;/item&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;公众号排版的美学：留白、节奏与呼吸感&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-typography.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-typography.html&lt;/guid&gt;
+      &lt;pubDate&gt;Thu, 12 Nov 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;排版&lt;/category&gt;
+      &lt;category&gt;新媒体&lt;/category&gt;
+      &lt;description&gt;研究校公众号二十篇十万加文章后总结的三条排版铁律。&lt;/description&gt;
+    &lt;/item&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;动效设计中的「恰到好处」：缓动曲线入门&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-motion.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-motion.html&lt;/guid&gt;
+      &lt;pubDate&gt;Thu, 05 Nov 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;动效&lt;/category&gt;
+      &lt;category&gt;交互设计&lt;/category&gt;
+      &lt;description&gt;动画不是越多越好，动效是意义的载体，不是装饰品。&lt;/description&gt;
+    &lt;/item&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;读《设计中的设计》有感：原研哉的「白」&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-muji.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-muji.html&lt;/guid&gt;
+      &lt;pubDate&gt;Wed, 28 Oct 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;读书&lt;/category&gt;
+      &lt;category&gt;设计&lt;/category&gt;
+      &lt;description&gt;白不是一种颜色，而是一种感受性。我们作业里最常犯的错误，是不敢留出空白。&lt;/description&gt;
+    &lt;/item&gt;
+
+    &lt;item&gt;
+      &lt;title&gt;我的第一篇博客：为什么开始写作&lt;/title&gt;
+      &lt;link&gt;http://localhost/blog/posts/post-hello.html&lt;/link&gt;
+      &lt;guid&gt;http://localhost/blog/posts/post-hello.html&lt;/guid&gt;
+      &lt;pubDate&gt;Tue, 20 Oct 2026 09:00:00 +0800&lt;/pubDate&gt;
+      &lt;category&gt;随笔&lt;/category&gt;
+      &lt;description&gt;新媒体交互设计课的第一个作业。把学过的东西讲给别人听，才算真的学会。&lt;/description&gt;
+    &lt;/item&gt;
+  &lt;/channel&gt;
+&lt;/rss&gt;
+</pre>
+    <a class="back-home" href="#feed">← 返回订阅说明</a>
+  </section>
+
+  <!-- ============ 文章全文 ============ -->
+
+  <section class="view" id="post-interaction-notes">
+    <article class="article">
+      <div class="article-head">
+        <h1>把界面做成一场对话：交互设计课程笔记</h1>
+        <div class="post-meta">
+          <time>2026年11月20日</time>
+          <div class="tags"><span class="tag-chip">#交互设计</span><span class="tag-chip">#课程笔记</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>这周的交互设计课，老师没有直接念尼尔森的十大原则，而是让我们做一件很笨的事：打开手机里最常用的三个 App，找出「让你觉得舒服的那一瞬间」，然后说说为什么。</p>
+<p>我盯着微信看了很久。最后写下的答案是：长按语音条时，那一圈缓慢扩散的涟漪。它什么都没说，但我立刻知道——我的手指被听见了。</p>
+<h2>一、反馈：让用户知道「你在听」</h2>
+<p>按下按钮，它应该有一次轻微的形变；提交表单，界面应该告诉你「正在发送」。这些动作小到几乎看不见，却是人与机器之间最基本的礼貌。</p>
+<p>没有反馈的操作，像对着空房间说话——你不知道有没有人，于是只好再喊一遍，再喊一遍，最后干脆走掉。产品里所有的「重复点击」和「反复刷新」，本质上都是用户在替系统补上那句「我听到了」。</p>
+<h2>二、映射：让控件长得像它的功能</h2>
+<p>音量键在左，就调左边的音箱；进度条从左往右，就代表时间向前流动。这些对应关系不写说明书也成立，因为它们借用了真实世界的物理经验。</p>
+<blockquote>好的设计不需要说明书，因为空间本身就在解释功能。</blockquote>
+<p>反过来看那些让人困惑的界面：一个只有图标的按钮、一组顺序莫名其妙的下拉菜单——它们的问题不是难看，而是切断了「操作」与「结果」之间那条看不见的线。</p>
+<h2>三、容错：允许人犯错，也允许人后悔</h2>
+<p>撤回消息的两分钟、删除前的二次确认、输错密码时那句「还可以再试 4 次」。这些设计都在做同一件事：替用户兜底。</p>
+<p>新手做方案时，总假设用户会按照流程一步步走完；做过几版原型才明白，真实的人会手滑、会走神、会在电梯门开的瞬间退出页面。<strong>与其假设用户不会犯错，不如假设他们一定会。</strong></p>
+<h2>四、课后作业，和我的一点私心</h2>
+<p>这周的作业是给校园二手书交易小程序画一张流程图。我画完数了数，原本五步的操作其实可以压到三步：扫码、确认、带走。</p>
+<p>交作业前我又删掉了一个「温馨提示」弹窗。那一刻忽然理解了课上那句话的另一半意思——最好的交互，往往是让用户少走一步，甚至感觉不到「交互」发生过。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+  <section class="view" id="post-figma">
+    <article class="article">
+      <div class="article-head">
+        <h1>Figma 入门三周记：从临摹到组件</h1>
+        <div class="post-meta">
+          <time>2026年11月16日</time>
+          <div class="tags"><span class="tag-chip">#设计工具</span><span class="tag-chip">#Figma</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>三周前，我在 Figma 里连钢笔工具都握不稳，画一条曲线要撤销七八次。今天整理文件时才发现，我已经有了三套临摹稿和一整套自己的组件库。这段路不算长，但每一步都值得记下来。</p>
+<h2>第一周：临摹，抄到像素级</h2>
+<p>我选了微信和一个天气 App 的截图，一比一还原。刚开始很不服气：照着画有什么意义？画到第三天我才明白，临摹练的不是手，是眼。</p>
+<p>原来间距不是随手给的，8 的倍数贯穿全局；原来标题和正文的字重差只有一级，却撑起了整页的层次；原来那些看起来「干净」的界面，灰色都带一点点暖调。**你以为的随意，全是秩序。**</p>
+<h2>第二周：改稿，把别人的稿子变成自己的</h2>
+<p>临摹完成后，我试着换配色、换字体、重排信息层级。改动第一处就出了问题：按钮颜色一换，原本和谐的灰阶全部失衡；标题一放大，卡片的留白又显得局促。</p>
+<p>那一刻我才理解，设计稿不是若干元素的拼装，而是一套相互牵制的系统。改一个变量，牵动全身——这正是需要「组件」的原因。</p>
+<h2>第三周：组件，让设计开始可维护</h2>
+<p>我把按钮、卡片、标签栏都做成了 Component，再用 Variants 区分默认、悬停、禁用三种状态。改一次主色，整份稿子同步更新。那种「一改全对」的顺畅感，比任何教程都更能说服我。</p>
+<h2>三条最省时间的技巧</h2>
+<ul>
+<li>动手前先拉一张 <strong>8px 网格</strong>，之后所有间距都有依据，不用反复试；</li>
+<li>把常用颜色和字重存成 <strong>样式</strong>，别再手动输入色值——改了主色才知道这有多重要；</li>
+<li>把 Auto Layout 用熟，90% 的手动对齐都可以省掉，改文案时框也不会塌。</li>
+</ul>
+<p>下一阶段想把组件库接进一个真实的项目里跑一遍。工具终究只是工具，能被人用起来的界面，才算完成。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+  <section class="view" id="post-typography">
+    <article class="article">
+      <div class="article-head">
+        <h1>公众号排版的美学：留白、节奏与呼吸感</h1>
+        <div class="post-meta">
+          <time>2026年11月12日</time>
+          <div class="tags"><span class="tag-chip">#排版</span><span class="tag-chip">#新媒体</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>新媒体课的作业是分析校园公众号的排版。我索性把样本扩大，把校公众号近一年的二十篇「十万加」逐屏截图，铺在画布上一起看。看得久了，规律自己浮了出来——它们几乎都遵守着同样的三条。</p>
+<h2>一、段间留白，大于行距</h2>
+<p>读起来不累的文章，段落与段落之间的空隙，一定明显大于行与行之间的距离。视觉上的「断句」靠的是留白，不是空行数量。</p>
+<p>反过来看那些读两屏就想退出的推文，几乎都是密不透风的整段文字——不是内容不好，是眼睛找不到可以停靠的地方。</p>
+<h2>二、强调色不超过三种</h2>
+<p>二十篇里，几乎每一篇的用色都克制得惊人：正文黑、强调一色、引用灰，到此为止。颜色一多，读者就不知道该看哪里，强调也就失去了意义。</p>
+<blockquote>克制本身就是一种强调。</blockquote>
+<p>我曾经在自己的稿子里用过五种颜色，觉得每一句都重要。删到两种之后，剩下的那句话才真的被看见。</p>
+<h2>三、每三屏，必须有一次「抬头」</h2>
+<p>长文如果不给读者喘息点，流失率会陡然上升。小标题、分割线、一张配图、一句金句卡片——每三屏左右出现一次，像给眼睛安排的换气口。</p>
+<p>这条规律背后其实是个很朴素的判断：<strong>读者不是不愿意读长文，而是不愿意读「没有段落感」的长文。</strong></p>
+<h2>四、把规律用回自己身上</h2>
+<p>我把这三条套回自己改稿的那篇推文：删掉三种装饰色，把两大段拆成四个短段，在小标题前加了一条细分割线。完读率肉眼可见地好了起来。</p>
+<p>新媒体的「美」，最后都要落在一件事上——让人愿意读到最后一行。排版不是装饰，是给内容让路。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+  <section class="view" id="post-motion">
+    <article class="article">
+      <div class="article-head">
+        <h1>动效设计中的「恰到好处」：缓动曲线入门</h1>
+        <div class="post-meta">
+          <time>2026年11月5日</time>
+          <div class="tags"><span class="tag-chip">#动效</span><span class="tag-chip">#交互设计</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>第一次给课程原型加动画时，我恨不得每个元素都飞进来：卡片从下方弹起，标题逐字浮现，图标旋转入场。老师看完只说了一句：「动画不是越多越好，是让界面解释自己。」</p>
+<p>这句话我想了整整一周，然后把四个常用场景重新做了一遍。</p>
+<h2>一、ease-out：进入要「减速停下」</h2>
+<p>新页面从右侧滑入时，用 ease-out——开始快、结束慢。这符合真实世界的直觉：一样东西滑到你面前，总会减速停住，而不是「啪」地钉在原地。</p>
+<p>反过来，元素<strong>离开</strong>时用 ease-in：先慢后快，像被抽走一样干脆。方向对了，动画才不像在「演」。</p>
+<h2>二、时长：150–300ms 是黄金区间</h2>
+<p>短于 100ms，用户几乎感知不到；长于 400ms，人就开始不耐烦地连点。按钮、开关这类微交互，150ms 左右刚好；页面级过渡，250–300ms 比较从容。</p>
+<p>我曾把一个弹窗的动画调到 600ms，自觉得很「优雅」。测试时同学第一反应是：「是不是卡了？」——那一刻我明白，优雅和迟钝只隔着一百毫秒。</p>
+<h2>三、弹簧曲线：只给「可以被拖拽的东西」</h2>
+<p>下拉刷新、抽屉菜单、拖拽排序，这些元素加一点轻微的回弹，会暗示「我可以被拖动」。但回弹是有语义的：它属于可交互的物体。</p>
+<p>给一张静态卡片加弹跳，只会显得廉价——就像给一张照片加了抖动特效，热闹，但没人相信它是真的。</p>
+<h2>四、别忘了「减少动态效果」</h2>
+<p>系统设置里的这个开关不是摆设。做动效时尊重它，是交互设计里最少被提起、却很重要的善意：有人会因为动画眩晕，有人只是想让手机快一点。</p>
+<blockquote>动效是意义的载体，不是装饰品。每一个动画都该回答一个问题：它在解释什么？</blockquote>
+<p>删掉一半动画之后，我的原型反而清楚了：用户知道东西从哪来、到哪去、为什么动。剩下的那些，才值得留下。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+  <section class="view" id="post-muji">
+    <article class="article">
+      <div class="article-head">
+        <h1>读《设计中的设计》有感：原研哉的「白」</h1>
+        <div class="post-meta">
+          <time>2026年10月28日</time>
+          <div class="tags"><span class="tag-chip">#读书</span><span class="tag-chip">#设计</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>课程的延伸书单里，我挑了原研哉的《设计中的设计》。原以为是本讲方法的书，读完才发现，它讲的是一个人如何重新学习「看」。</p>
+<h2>一、「白不是一种颜色，而是一种感受性」</h2>
+<p>书里最击中我的是这一句。原研哉说的「白」，不是色值里的 #FFFFFF，而是一种尚未被填满的可能性——像一张白纸之所以动人，是因为它还没有被写坏。</p>
+<p>我立刻想起自己的作业：恨不得每一寸屏幕都塞满信息，每一种信息都配一个强调色。<strong>不是加得不够，是不敢空着。</strong>留白对我而言曾经等于「没做完」，读完这本书才知道，留白是把呼吸还给读者。</p>
+<h2>二、re-design：把熟悉的东西再设计一遍</h2>
+<p>书里让人重新设计卫生纸的卷芯、重新设计火柴。这些练习的意义，不在于做出更好的产品，而在于让人意识到：<strong>所有「理所当然」的背后，都站着一连串设计决定。</strong></p>
+<p>课上让我们拆解微信语音条时，做的其实是同一件事——把一个用了五年的动作拆开，看看它为什么长成现在这样。</p>
+<blockquote>设计不是给生活增加东西，而是让人们重新看见已经存在的东西。</blockquote>
+<h2>三、合上书之后</h2>
+<p>我开始在每一版作业里做一道减法：删掉一个最舍不得的装饰。十次里有八次，画面反而更好了；剩下两次，我才知道自己真正想强调的是什么。</p>
+<p>这大概就是「白」的力量——它不提供答案，只是把选择权交还给你。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+  <section class="view" id="post-hello">
+    <article class="article">
+      <div class="article-head">
+        <h1>我的第一篇博客：为什么开始写作</h1>
+        <div class="post-meta">
+          <time>2026年10月20日</time>
+          <div class="tags"><span class="tag-chip">#随笔</span></div>
+        </div>
+      </div>
+      <div class="article-body">
+<p>新媒体交互设计课的第一个作业，是建一个自己的博客：选主题、写介绍、发第一篇文章。听起来简单，我却对着空白的首页愣了半个晚上——第一篇该写什么？</p>
+<p>后来想起老师说过的一句话：<strong>把学过的东西讲给别人听，才算真的学会。</strong>深以为然。课上听懂了「费曼学习法」，可如果从不输出，那些笔记只会安静地躺在文件夹里，慢慢发霉。</p>
+<h2>这个博客打算写什么</h2>
+<ul>
+<li><strong>交互设计的学习笔记</strong>——课上的概念，用自己的话重讲一遍，讲不通的地方就是没懂的地方；</li>
+<li><strong>新媒体的观察</strong>——排版、文案、传播，把看到的现象拆开看，而不只是转发；</li>
+<li><strong>生活随想</strong>——偶尔记一些与课业无关、但值得留下的时刻。</li>
+</ul>
+<h2>为什么不发朋友圈，要写博客</h2>
+<p>朋友圈写给熟人，博客写给「未来的自己」，也写给任意一个路过的陌生人。这种稍微正式一点的输出，会逼我把话说清楚——不敢含糊，因为不知道谁会读到。</p>
+<p>而且，能有一个属于自己的网址，这件事本身就挺酷的。</p>
+<h2>写在最后</h2>
+<p>第一篇就到这里。如果你也在上这门课，欢迎交流；如果你是被搜索引擎带到这里的陌生人，谢谢你读到最后。</p>
+<p>下一次更新，我大概会写写临摹微信界面时，第一次「看见」8px 网格的那个下午。</p>
+      </div>
+      <a class="back-home" href="#home">← 返回首页</a>
+    </article>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 李怡如 · 西北大学 新媒体交互设计课程作业 · <a href="#feed">RSS 订阅</a> · <a href="#home">回到首页</a></p>
+</footer>
+
+</body>
+</html>
