@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沉默的螺旋 · The Spiral of Silence｜传播学交互实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060912;
+  --bg2:#0a1020;
+  --ink:#eef1f7;
+  --ink-dim:#9aa5bd;
+  --ink-faint:#5d6883;
+  --gold:#d9b26a;
+  --gold-soft:#f0d49b;
+  --cyan:#57d6c8;
+  --cyan-soft:#9ff0e6;
+  --danger:#e07a7a;
+  --line:rgba(180,200,240,.14);
+  --glass:rgba(16,24,42,.62);
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --sans:"Noto Sans SC",system-ui,sans-serif;
+  --cinczel:"Cinzel",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 78% 12%,rgba(87,214,200,.07),transparent 60%),
+    radial-gradient(1000px 700px at 12% 85%,rgba(217,178,106,.06),transparent 62%),
+    linear-gradient(180deg,#060912,#070c17 50%,#05080f);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:999;background:#05080f;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  transition:opacity .8s ease,visibility .8s;
+}
+#loader.done{opacity:0;visibility:hidden}
+.loader-ring{
+  width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(217,178,106,.18);border-top-color:var(--gold);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-txt{font-family:var(--cinczel);font-size:10px;letter-spacing:.42em;color:var(--gold);opacity:.8}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:64px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:linear-gradient(180deg,rgba(6,9,18,.92),rgba(6,9,18,.5) 70%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--cinczel);font-size:12px;letter-spacing:.18em;color:var(--ink)}
+.brand .mark{
+  width:22px;height:22px;border:1px solid var(--gold);border-radius:50%;position:relative;
+  display:grid;place-items:center;
+}
+.brand .mark::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.brand small{font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:var(--ink-faint)}
+.chapters{display:flex;gap:8px;align-items:center}
+.chapters a{
+  font-size:10px;letter-spacing:.16em;color:var(--ink-faint);text-decoration:none;
+  padding:6px 10px;border:1px solid transparent;transition:.3s;border-radius:2px;
+}
+.chapters a:hover{color:var(--ink)}
+.chapters a.on{color:var(--gold);border-color:rgba(217,178,106,.35);background:rgba(217,178,106,.06)}
+.prog-wrap{display:flex;align-items:center;gap:12px}
+.prog-track{width:120px;height:2px;background:rgba(180,200,240,.14);position:relative;overflow:hidden}
+.prog-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .15s linear}
+.prog-num{font-family:var(--cinczel);font-size:11px;letter-spacing:.1em;color:var(--gold);min-width:38px;text-align:right}
+
+/* ---------- Layout ---------- */
+.stage{position:relative;z-index:1;margin-right:340px}
+@media(max-width:1080px){.stage{margin-right:0}}
+
+/* ---------- Hero ---------- */
+.hero{height:100vh;min-height:640px;position:relative;display:flex;align-items:center;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,9,18,.94) 0%,rgba(6,9,18,.55) 42%,transparent 75%)}
+.hero-inner{position:relative;z-index:2;padding:0 8vw;max-width:820px}
+.eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--cinczel);font-size:11px;letter-spacing:.36em;color:var(--gold);margin-bottom:26px}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(56px,8vw,104px);line-height:1.06;letter-spacing:.02em}
+.hero h1 .grad{
+  background:linear-gradient(120deg,var(--gold-soft),var(--gold) 45%,#b8843f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(217,178,106,.22));
+}
+.hero-en{font-family:var(--cinczel);font-size:clamp(14px,1.7vw,22px);letter-spacing:.42em;color:var(--ink-dim);margin-top:10px}
+.hero-desc{font-family:var(--serif);font-size:clamp(15px,1.5vw,18px);line-height:2;color:var(--ink-dim);margin-top:32px;max-width:520px}
+.hero-desc b{color:var(--cyan-soft);font-weight:500}
+.enter-btn{
+  margin-top:42px;display:inline-flex;align-items:center;gap:16px;cursor:pointer;
+  padding:15px 28px;background:transparent;border:1px solid rgba(217,178,106,.5);
+  color:var(--gold-soft);font-family:var(--sans);font-size:13px;letter-spacing:.22em;
+  transition:.4s;position:relative;overflow:hidden;
+}
+.enter-btn::before{content:"";position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s;opacity:.12}
+.enter-btn:hover::before{transform:translateX(0)}
+.enter-btn:hover{border-color:var(--gold);box-shadow:0 0 30px rgba(217,178,106,.18)}
+.enter-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+.scroll-hint{position:absolute;bottom:34px;left:8vw;z-index:3;display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.28em;color:var(--ink-faint)}
+.scroll-hint .bar{width:1px;height:38px;background:linear-gradient(var(--gold),transparent);position:relative;overflow:hidden}
+.scroll-hint .bar::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--gold-soft);animation:scrolldot 1.8s ease-in-out infinite}
+@keyframes scrolldot{0%{top:-40%}100%{top:110%}}
+
+/* ---------- Chapter common ---------- */
+.chapter{min-height:100vh;padding:120px 8vw 100px;position:relative;border-top:1px solid rgba(180,200,240,.06)}
+.chapter-head{margin-bottom:48px;max-width:720px}
+.ch-no{font-family:var(--cinczel);font-size:12px;letter-spacing:.3em;color:var(--cyan);margin-bottom:14px}
+.chapter h2{font-family:var(--serif);font-weight:700;font-size:clamp(32px,4vw,52px);line-height:1.3;letter-spacing:.01em}
+.chapter h2 .en{display:block;font-family:var(--cinczel);font-size:13px;letter-spacing:.34em;color:var(--ink-faint);font-weight:400;margin-top:12px}
+.lead{font-size:15px;line-height:2;color:var(--ink-dim);margin-top:22px;max-width:620px}
+.lead em{color:var(--gold-soft);font-style:normal}
+
+.note{font-size:12px;line-height:1.9;color:var(--ink-faint);border-left:2px solid var(--line);padding-left:14px;margin-top:22px;max-width:600px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Plaza interaction ---------- */
+.plaza{position:relative;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,22,38,.7),rgba(8,13,24,.7));backdrop-filter:blur(10px);padding:34px;overflow:hidden}
+.plaza::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(87,214,200,.06),transparent 62%);pointer-events:none}
+.plaza-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:8px}
+.plaza-title{font-family:var(--serif);font-size:16px;color:var(--ink)}
+.plaza-sub{font-size:11px;color:var(--ink-faint);letter-spacing:.1em;margin-top:6px}
+.scenario{font-size:12px;color:var(--ink-dim);line-height:1.8;max-width:430px}
+.scenario b{color:var(--cyan-soft);font-weight:500}
+
+.meters{display:flex;gap:26px;flex-wrap:wrap;margin:22px 0 26px}
+.meter{flex:1;min-width:200px}
+.meter-label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;margin-bottom:9px}
+.meter-label span:first-child{color:var(--ink-dim)}
+.meter-bar{height:6px;background:rgba(180,200,240,.1);position:relative;overflow:hidden;border-radius:3px}
+.meter-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.meter-gold i{background:linear-gradient(90deg,#8a6a33,var(--gold));box-shadow:0 0 12px rgba(217,178,106,.4)}
+.meter-cyan i{background:linear-gradient(90deg,#2f8f86,var(--cyan));box-shadow:0 0 12px rgba(87,214,200,.4)}
+.meter-val{font-family:var(--cinczel);font-size:15px}
+
+.crowd{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:14px;
+  padding:30px 10px;position:relative;min-height:210px;align-content:center;
+}
+@media(max-width:640px){.crowd{grid-template-columns:repeat(4,1fr);gap:10px}}
+.person{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;padding:6px;border:1px solid transparent;border-radius:6px;transition:.5s;
+}
+.person:hover{border-color:rgba(180,200,240,.12);background:rgba(180,200,240,.03)}
+.person .dot{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--cinczel);font-size:12px;transition:.6s;
+}
+.person.major .dot{background:rgba(217,178,106,.16);border:1px solid var(--gold);color:var(--gold-soft);box-shadow:0 0 14px rgba(217,178,106,.25)}
+.person.minor .dot{background:rgba(87,214,200,.14);border:1px solid var(--cyan);color:var(--cyan-soft);box-shadow:0 0 14px rgba(87,214,200,.22)}
+.person .tag{font-size:10px;color:var(--ink-faint);letter-spacing:.06em;transition:.5s}
+.person.silent{opacity:.3;transform:translateY(14px) scale(.9)}
+.person.silent .dot{filter:grayscale(1);box-shadow:none}
+.person.silent .tag{color:var(--ink-faint)}
+.person .bubble{
+  position:absolute;bottom:calc(100% + 2px);left:50%;transform:translate(-50%,6px);
+  background:rgba(10,16,28,.96);border:1px solid var(--line);padding:7px 11px;
+  font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:.35s;z-index:5;border-radius:3px;
+}
+.person:hover .bubble{opacity:1;transform:translate(-50%,0)}
+.person.major .bubble{border-color:rgba(217,178,106,.4);color:var(--gold-soft)}
+.person.minor .bubble{border-color:rgba(87,214,200,.4);color:var(--cyan-soft)}
+
+.plaza-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.act{
+  cursor:pointer;font-family:var(--sans);font-size:12px;letter-spacing:.1em;
+  padding:11px 20px;border:1px solid var(--line);background:rgba(180,200,240,.03);
+  color:var(--ink-dim);transition:.35s;border-radius:2px;
+}
+.act:hover{color:var(--ink);border-color:rgba(180,200,240,.3)}
+.act.gold{border-color:rgba(217,178,106,.4);color:var(--gold-soft)}
+.act.gold:hover{background:rgba(217,178,106,.1)}
+.act.cyan{border-color:rgba(87,214,200,.4);color:var(--cyan-soft)}
+.act.cyan:hover{background:rgba(87,214,200,.1)}
+.act:disabled{opacity:.35;cursor:not-allowed}
+.plaza-status{margin-top:18px;font-size:12px;color:var(--cyan-soft);min-height:20px;letter-spacing:.04em}
+
+/* ---------- Fear slider ---------- */
+.fear-box{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);padding:38px}
+.fear-row{display:flex;gap:44px;align-items:center;flex-wrap:wrap}
+.fear-left{flex:1;min-width:260px}
+.fear-right{flex:1;min-width:280px}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.slider-head label{font-family:var(--serif);font-size:16px}
+.slider-head output{font-family:var(--cinczel);font-size:30px;color:var(--gold)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--gold));outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--gold);border:3px solid #121a2b;box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(217,178,106,.5);cursor:grab;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:var(--gold);
+  border:3px solid #121a2b;box-shadow:0 0 0 1px var(--gold);cursor:grab;
+}
+.range-marks{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-faint);margin-top:12px;letter-spacing:.08em}
+
+.voices{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 18px}
+.voice{
+  width:30px;height:44px;border-radius:15px 15px 5px 5px;
+  border:1px solid rgba(87,214,200,.5);background:rgba(87,214,200,.12);
+  position:relative;transition:.4s;
+}
+.voice::after{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--cyan-soft);box-shadow:0 0 8px var(--cyan)}
+.voice.off{border-color:rgba(120,130,150,.25);background:rgba(120,130,150,.05)}
+.voice.off::after{background:var(--ink-faint);box-shadow:none}
+.fear-result{font-family:var(--serif);font-size:15px;line-height:1.9;color:var(--ink-dim)}
+.fear-result b{font-family:var(--cinczel);font-size:26px;color:var(--cyan-soft);font-weight:500}
+.fear-result .warn{color:var(--danger)}
+
+/* ---------- Spiral stage ---------- */
+.spiral-box{border:1px solid var(--line);background:linear-gradient(180deg,rgba(12,19,34,.75),rgba(6,10,20,.75));position:relative;overflow:hidden}
+#spiralCanvas{display:block;width:100%;height:440px}
+.spiral-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:26px}
+.spiral-stage-label{font-family:var(--cinczel);font-size:11px;letter-spacing:.3em;color:var(--gold)}
+.spiral-caption{align-self:flex-start;max-width:520px}
+.spiral-caption h3{font-family:var(--serif);font-size:24px;margin-bottom:8px;color:var(--ink)}
+.spiral-caption p{font-size:13px;color:var(--ink-dim);line-height:1.9}
+.spiral-controls{position:absolute;right:26px;bottom:24px;display:flex;gap:10px;pointer-events:auto}
+.spiral-controls button{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(10,16,28,.8);
+  color:var(--gold);cursor:pointer;display:grid;place-items:center;transition:.3s;
+}
+.spiral-controls button:hover{border-color:var(--gold);background:rgba(217,178,106,.12)}
+.spiral-controls svg{width:15px;height:15px;stroke:currentColor;fill:currentColor}
+.spiral-steps{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.step{
+  flex:1;min-width:120px;padding:12px 14px;border:1px solid var(--line);
+  font-size:11px;color:var(--ink-faint);transition:.5s;position:relative;overflow:hidden;
+}
+.step b{display:block;font-family:var(--cinczel);font-size:10px;letter-spacing:.2em;margin-bottom:6px;color:var(--ink-faint)}
+.step.on{border-color:rgba(87,214,200,.45);color:var(--cyan-soft);background:rgba(87,214,200,.06)}
+.step.on b{color:var(--cyan)}
+
+/* ---------- Ending ---------- */
+.ending{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 8vw;position:relative;overflow:hidden}
+#endCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.ending .veil{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 50%,rgba(6,9,18,.35),rgba(6,9,18,.9) 70%)}
+.ending-inner{position:relative;z-index:2;max-width:900px}
+.quote-mark{font-family:var(--serif);font-size:70px;color:var(--gold);line-height:.5;opacity:.5}
+.ending blockquote{font-family:var(--serif);font-weight:700;line-height:1.5;font-size:clamp(28px,4.4vw,58px);margin:26px 0 30px}
+.ending blockquote span{background:linear-gradient(120deg,var(--gold-soft),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ending .reflect{font-size:14px;line-height:2;color:var(--ink-dim);max-width:600px;margin:0 auto}
+.ending .reflect em{color:var(--cyan-soft);font-style:normal}
+.ending .credit{margin-top:54px;font-family:var(--cinczel);font-size:10px;letter-spacing:.3em;color:var(--ink-faint)}
+.ending .replay{
+  margin-top:34px;cursor:pointer;padding:13px 26px;border:1px solid rgba(217,178,106,.4);
+  background:transparent;color:var(--gold-soft);font-family:var(--sans);font-size:12px;letter-spacing:.2em;transition:.35s;
+}
+.ending .replay:hover{background:rgba(217,178,106,.1)}
+
+/* ---------- Theory sidebar ---------- */
+.theory{
+  position:fixed;top:64px;right:0;bottom:0;width:340px;z-index:50;
+  border-left:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(8,13,24,.94),rgba(6,10,18,.98));
+  backdrop-filter:blur(14px);padding:30px 26px;overflow-y:auto;
+}
+.theory::-webkit-scrollbar{width:4px}
+.theory::-webkit-scrollbar-thumb{background:rgba(180,200,240,.2)}
+.theory-kicker{font-family:var(--cinczel);font-size:10px;letter-spacing:.32em;color:var(--ink-faint);margin-bottom:8px}
+.theory h3{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:6px}
+.theory .author{font-size:11px;color:var(--gold);letter-spacing:.1em;margin-bottom:24px}
+.theory-item{padding:16px 0 16px 18px;border-left:1px solid var(--line);position:relative;transition:.45s;opacity:.45}
+.theory-item::before{content:"";position:absolute;left:-3px;top:20px;width:5px;height:5px;border-radius:50%;background:var(--ink-faint);transition:.45s}
+.theory-item.on{opacity:1;border-color:rgba(217,178,106,.5)}
+.theory-item.on::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.theory-item .ti-en{font-family:var(--cinczel);font-size:9px;letter-spacing:.24em;color:var(--gold);margin-bottom:6px}
+.theory-item .ti-cn{font-family:var(--serif);font-size:15px;margin-bottom:8px;color:var(--ink)}
+.theory-item p{font-size:11px;line-height:1.9;color:var(--ink-dim)}
+.theory-foot{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:10px;line-height:1.9;color:var(--ink-faint)}
+.theory-foot b{color:var(--cyan-soft);font-weight:500}
+@media(max-width:1080px){
+  .theory{position:relative;top:auto;width:auto;height:auto;border-left:none;border-top:1px solid var(--line);padding:40px 8vw}
+}
+.theory-mobile-hint{display:none}
+@media(max-width:1080px){.theory-mobile-hint{display:block}}
+
+/* mobile topbar */
+@media(max-width:1080px){.chapters{display:none}.topbar{padding:0 20px}.prog-track{width:80px}}
+
+/* ---------- 详情弹窗 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:24px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+.modal.open{opacity:1;visibility:visible}
+.modal-backdrop{position:absolute;inset:0;background:rgba(3,6,12,.82);backdrop-filter:blur(10px)}
+.modal-card{
+  position:relative;width:min(560px,100%);max-height:86vh;overflow-y:auto;
+  background:linear-gradient(155deg,rgba(18,27,46,.98),rgba(9,14,26,.99));
+  border:1px solid rgba(217,178,106,.32);padding:38px 40px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(217,178,106,.06);
+  transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.modal.open .modal-card{transform:none}
+.modal-card::-webkit-scrollbar{width:4px}
+.modal-card::-webkit-scrollbar-thumb{background:rgba(217,178,106,.3)}
+.modal-close{
+  position:absolute;top:18px;right:18px;width:32px;height:32px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);color:var(--ink-dim);
+  display:grid;place-items:center;transition:.3s;font-size:18px;line-height:1;
+}
+.modal-close:hover{border-color:var(--gold);color:var(--gold);transform:rotate(90deg)}
+.modal-kicker{font-family:var(--cinczel);font-size:10px;letter-spacing:.3em;color:var(--gold);margin-bottom:12px}
+.modal-title{font-family:var(--serif);font-size:27px;font-weight:700;line-height:1.4;margin-bottom:8px}
+.modal-badge{
+  display:inline-block;font-size:10px;letter-spacing:.12em;padding:5px 12px;margin-bottom:24px;
+  border:1px solid var(--line);color:var(--ink-dim);
+}
+.modal-badge.major{color:var(--gold-soft);border-color:rgba(217,178,106,.4);background:rgba(217,178,106,.08)}
+.modal-badge.minor{color:var(--cyan-soft);border-color:rgba(87,214,200,.4);background:rgba(87,214,200,.08)}
+.modal-sec{margin-bottom:22px}
+.modal-sec-label{
+  font-size:10px;letter-spacing:.2em;color:var(--ink-faint);margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+}
+.modal-sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.modal-quote{
+  font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink);
+  padding-left:16px;border-left:2px solid var(--gold);
+}
+.modal-quote.inner{border-color:var(--cyan);color:var(--cyan-soft);font-style:italic}
+.modal-note{
+  font-size:13px;line-height:2;color:var(--ink-dim);
+  background:rgba(180,200,240,.04);padding:16px 18px;border:1px solid var(--line);
+}
+.modal-note b{color:var(--gold-soft);font-weight:500}
+.modal-tip{
+  margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink-faint);line-height:1.8;
+}
+.modal-tip b{color:var(--cyan-soft);font-weight:500}
+
+/* 点击提示脉冲 */
+.person::after{
+  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;border:1px solid transparent;pointer-events:none;
+}
+.person:hover::after{border-color:rgba(217,178,106,.35);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:translateX(-50%) scale(1);opacity:.7}100%{transform:translateX(-50%) scale(1.5);opacity:0}}
+
+/* 可点击概念词 */
+.term{
+  color:var(--gold-soft);cursor:pointer;border-bottom:1px dashed rgba(217,178,106,.5);
+  padding:0 2px;transition:.3s;white-space:nowrap;
+}
+.term:hover{background:rgba(217,178,106,.12);border-bottom-style:solid}
+.term::after{content:" ↗";font-size:.8em;opacity:.6}
+
+/* 理论项可点击 */
+.theory-item{cursor:pointer}
+.theory-item:hover{opacity:.85}
+.theory-item.on:hover{opacity:1}
+.theory-item .ti-more{
+  display:none;font-size:10px;color:var(--gold);margin-top:8px;letter-spacing:.06em;
+}
+.theory-item.on .ti-more{display:block}
+
+/* 按钮涟漪 */
+.ripple{position:relative;overflow:hidden}
+.ripple span{position:relative;z-index:2}
+.ripple::after{
+  content:"";position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;
+  background:rgba(217,178,106,.3);transform:translate(-50%,-50%);transition:width .5s,height .5s,opacity .5s;
+}
+.ripple:active::after{width:220px;height:220px;opacity:0;transition:width 0s,height 0s,opacity .6s}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-txt">LOADING · 传播学交互实验室</div>
+</div>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span>COM·LAB<small>传播学交互实验室</small></span>
+  </div>
+  <nav class="chapters">
+    <a href="#hero" class="on">序章</a>
+    <a href="#plaza">01 广场</a>
+    <a href="#fear">02 恐惧</a>
+    <a href="#spiral">03 螺旋</a>
+    <a href="#ending">终章</a>
+  </nav>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <span class="prog-num" id="progNum">00%</span>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-shade"></div>
+    <div class="hero-inner">
+      <div class="eyebrow reveal">INTERACTIVE ESSAY · 01</div>
+      <h1 class="reveal">沉默的<span class="grad">螺旋</span></h1>
+      <div class="hero-en reveal">THE SPIRAL OF SILENCE</div>
+      <p class="hero-desc reveal">
+        当一种声音越来越响，另一种声音便渐渐沉入沉默。<br>
+        我们以为自己在表达观点，其实常常在<b>测量别人的目光</b>。<br>
+        这是一个关于「不敢说」的传播学实验。
+      </p>
+      <a href="#plaza" class="enter-btn reveal">
+        进入实验 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="scroll-hint"><span class="bar"></span><span>SCROLL TO EXPLORE</span></div>
+  </section>
+
+  <!-- CHAPTER 1 : PLAZA -->
+  <section class="chapter" id="plaza">
+    <div class="chapter-head reveal">
+      <div class="ch-no">CHAPTER 01 / 意见气候</div>
+      <h2>广场上，谁在说话？<span class="en">THE PLAZA · OPINION CLIMATE</span></h2>
+      <p class="lead">
+        诺依曼说，人有一种近乎本能的<span class="term" data-term="quasi">「准感官统计」</span>能力——我们会下意识地扫描周围，判断哪种意见正在变强、哪种正在变弱。
+        下面这 12 个人正在讨论一个话题。<em>点击任意头像，可以看到 TA 的公开表达与内心独白</em>；然后，试着让少数派闭嘴，看看会发生什么。
+      </p>
+    </div>
+
+    <div class="plaza reveal">
+      <div class="plaza-top">
+        <div>
+          <div class="plaza-title">意见广场 · 实时观察</div>
+          <div class="plaza-sub">CAMPUS OPINION / 12 VOICES</div>
+        </div>
+        <div class="scenario">
+          话题：『校园是否应该禁止外卖进入宿舍区？』<br>
+          <b>金色 = 支持禁止（多数派 8 人）</b> &nbsp;·&nbsp; <b>青色 = 反对禁止（少数派 4 人）</b>
+        </div>
+      </div>
+
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-label"><span>支持禁止 · 可见声量</span><span class="meter-val" id="mGold">67%</span></div>
+          <div class="meter-bar meter-gold"><i id="barGold" style="width:67%"></i></div>
+        </div>
+        <div class="meter">
+          <div class="meter-label"><span>反对禁止 · 可见声量</span><span class="meter-val" id="mCyan">33%</span></div>
+          <div class="meter-bar meter-cyan"><i id="barCyan" style="width:33%"></i></div>
+        </div>
+      </div>
+
+      <div class="crowd" id="crowd"></div>
+
+      <div class="plaza-actions">
+        <button class="act cyan ripple" id="btnMinorSilent"><span>让少数派沉默</span></button>
+        <button class="act gold ripple" id="btnMajorLouder"><span>让多数派更大声</span></button>
+        <button class="act ripple" id="btnResetPlaza"><span>重置广场</span></button>
+      </div>
+      <div class="plaza-status" id="plazaStatus">点击任意头像，查看 TA 的真实想法。</div>
+    </div>
+
+    <p class="note reveal">
+      注意：这里统计的不是「真实有多少人支持」，而是「看起来有多少人在说」。意见气候测量的从来不是事实，而是<strong style="color:var(--ink-dim)">观感</strong>。
+    </p>
+  </section>
+
+  <!-- CHAPTER 2 : FEAR -->
+  <section class="chapter" id="fear">
+    <div class="chapter-head reveal">
+      <div class="ch-no">CHAPTER 02 / 孤立恐惧</div>
+      <h2>是什么，让我们闭嘴？<span class="en">FEAR OF ISOLATION</span></h2>
+      <p class="lead">
+        驱动沉默的核心动力，是<span class="term" data-term="isolation">对被孤立的恐惧</span>。人害怕成为唯一持不同意见者，害怕被嘲笑、被排斥、被边缘化。
+        拖动滑块，看看当「害怕被孤立」的程度升高时，10 位少数派里还有多少人敢说出自己的看法。<em>也可以点击小人，听听他们的心里话。</em>
+      </p>
+    </div>
+
+    <div class="fear-box reveal">
+      <div class="fear-row">
+        <div class="fear-left">
+          <div class="slider-head">
+            <label for="fearRange">孤立恐惧程度</label>
+            <output id="fearOut">20%</output>
+          </div>
+          <input type="range" id="fearRange" min="0" max="100" value="20">
+          <div class="range-marks"><span>无所畏惧</span><span>高度恐惧</span></div>
+          <p class="fear-result" id="fearResult" style="margin-top:26px"></p>
+        </div>
+        <div class="fear-right">
+          <div style="font-family:var(--cinczel);font-size:10px;letter-spacing:.24em;color:var(--ink-faint);margin-bottom:4px">10 位少数派 · 是否愿意发声</div>
+          <div class="voices" id="voices"></div>
+          <p style="font-size:11px;color:var(--ink-faint);line-height:1.8">
+            亮起 = 愿意表达 &nbsp;·&nbsp; 熄灭 = 选择沉默<br>
+            恐惧越高，越多人把真实想法咽回心里。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="note reveal">
+      这不是简单的胆小。实验显示，人们会因为预计遭到反对而<strong style="color:var(--ink-dim)">主动降低表达意愿</strong>，且这种判断往往高估了对手的力量——这被称为<span class="term" data-term="ignorance">「多数无知」</span>。
+    </p>
+  </section>
+
+  <!-- CHAPTER 3 : SPIRAL -->
+  <section class="chapter" id="spiral">
+    <div class="chapter-head reveal">
+      <div class="ch-no">CHAPTER 03 / 螺旋形成</div>
+      <h2>沉默，如何吞噬声音？<span class="en">THE SPIRAL · SILENCE AMPLIFIES</span></h2>
+      <p class="lead">
+        沉默会自我强化：一个人闭嘴，让剩下的少数派更孤单、更不敢说；而多数派的声音显得更一致、更强大。
+        于是声音越来越倾斜，形成一个<em>不断向下旋转的螺旋</em>。点击播放，观察这个过程。
+      </p>
+    </div>
+
+    <div class="spiral-box reveal">
+      <canvas id="spiralCanvas"></canvas>
+      <div class="spiral-overlay">
+        <div class="spiral-stage-label" id="spiralStageLabel">STAGE 0 / 意见分歧</div>
+        <div class="spiral-caption">
+          <h3 id="spiralTitle">起初，两种声音并存</h3>
+          <p id="spiralDesc">广场上同时存在两种意见。每个人都在观察，别人是如何表达的。</p>
+        </div>
+      </div>
+      <div class="spiral-controls">
+        <button id="spiralPlay" title="播放/暂停"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <button id="spiralReset" title="重置"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+      </div>
+    </div>
+
+    <div class="spiral-steps reveal" id="spiralSteps">
+      <div class="step on" data-i="0"><b>STAGE 01</b>意见分歧 · 并存</div>
+      <div class="step" data-i="1"><b>STAGE 02</b>感知气候 · 失衡</div>
+      <div class="step" data-i="2"><b>STAGE 03</b>少数沉默 · 蔓延</div>
+      <div class="step" data-i="3"><b>STAGE 04</b>多数更响 · 加固</div>
+      <div class="step" data-i="4"><b>STAGE 05</b>螺旋锁定 · 定局</div>
+    </div>
+
+    <p class="note reveal">
+      在社交媒体时代，这个螺旋被进一步加速：点赞、转发、热搜构成了可见的「意见气候仪表盘」，算法又不断把我们推入<span class="term" data-term="echo">同温层</span>。我们看到的「大家都这么想」，可能只是被放大的回声。
+    </p>
+  </section>
+
+  <!-- ENDING -->
+  <section class="ending" id="ending">
+    <canvas id="endCanvas"></canvas>
+    <div class="veil"></div>
+    <div class="ending-inner reveal">
+      <div class="quote-mark">“</div>
+      <blockquote>沉默不是赞同，<br>而是<span>害怕成为唯一</span>。</blockquote>
+      <p class="reflect">
+        理解沉默的螺旋，不是为了指责沉默者，而是为了提醒自己：<br>
+        当所有人都点头时，<em>那份整齐本身，就值得怀疑</em>。<br>
+        给不同意见留出空间，就是给真实留出空间。
+      </p>
+      <button class="replay ripple" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>↺ &nbsp; 重新体验</span></button>
+      <div class="credit">COM·LAB · 传播学交互实验室 &nbsp;|&nbsp; BASED ON ELISABETH NOELLE-NEUMANN, 1974</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Theory sidebar -->
+<aside class="theory" id="theory">
+  <div class="theory-kicker">THEORY / 理论模块</div>
+  <h3>沉默的螺旋</h3>
+  <div class="author">Elisabeth Noelle-Neumann · 1974</div>
+
+  <div class="theory-item on" data-t="hero">
+    <div class="ti-en">OVERVIEW</div>
+    <div class="ti-cn">理论概览</div>
+    <p>当人们感到自己的观点属于少数，会因害怕孤立而保持沉默；沉默又使多数意见更显强势，如此循环，形成螺旋。</p>
+  </div>
+  <div class="theory-item" data-t="plaza">
+    <div class="ti-en">01 / OPINION CLIMATE</div>
+    <div class="ti-cn">意见气候</div>
+    <p>人们通过「准感官统计」感知环境中哪种意见占优势，并据此决定自己是否发声。</p>
+  </div>
+  <div class="theory-item" data-t="fear">
+    <div class="ti-en">02 / FEAR OF ISOLATION</div>
+    <div class="ti-cn">孤立恐惧</div>
+    <p>人是社会性动物，对被排斥的恐惧驱动自我审查。表达意愿随恐惧升高而下降。</p>
+  </div>
+  <div class="theory-item" data-t="spiral">
+    <div class="ti-en">03 / THE SPIRAL</div>
+    <div class="ti-cn">螺旋效应</div>
+    <p>一方沉默 → 另一方更响 → 更多人不敢说。意见分布被不断放大直至失衡。</p>
+  </div>
+  <div class="theory-item" data-t="ending">
+    <div class="ti-en">04 / NEW MEDIA</div>
+    <div class="ti-cn">新媒体语境</div>
+    <p>算法、热搜与同温层让意见气候可视化，既可能加剧螺旋，也为少数派提供了结群的可能。</p>
+  </div>
+
+  <div class="theory-foot">
+    <b>核心提醒：</b>人们判断的多是「看起来」的舆论，而非真实分布。警惕把回声当成共识。
+  </div>
+</aside>
+
+<!-- 详情弹窗 -->
+<div class="modal" id="modal">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-close" id="modalClose" title="关闭">×</div>
+    <div class="modal-kicker" id="modalKicker">VOICE PROFILE</div>
+    <div class="modal-title" id="modalTitle">标题</div>
+    <div class="modal-badge" id="modalBadge">立场</div>
+    <div class="modal-sec">
+      <div class="modal-sec-label">公开表达 · PUBLIC</div>
+      <div class="modal-quote" id="modalPublic">——</div>
+    </div>
+    <div class="modal-sec" id="modalInnerSec">
+      <div class="modal-sec-label">内心独白 · PRIVATE</div>
+      <div class="modal-quote inner" id="modalInner">——</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-label">传播学解读 · INSIGHT</div>
+      <div class="modal-note" id="modalInsight">——</div>
+    </div>
+    <div class="modal-tip" id="modalTip"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   沉默的螺旋 · 交互逻辑
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ---------- 详情弹窗 ---------- */
+const modal=document.getElementById('modal');
+function openModal(d){
+  document.getElementById('modalKicker').textContent=d.kicker||'DETAIL';
+  document.getElementById('modalTitle').textContent=d.title||'';
+  const badge=document.getElementById('modalBadge');
+  badge.textContent=d.badge||'';
+  badge.className='modal-badge'+(d.badgeType?' '+d.badgeType:'');
+  document.getElementById('modalPublic').textContent=d.public||'——';
+  document.getElementById('modalInner').textContent=d.inner||'——';
+  document.getElementById('modalInsight').innerHTML=d.insight||'——';
+  document.getElementById('modalTip').innerHTML=d.tip||'';
+  document.getElementById('modalInnerSec').style.display=d.inner?'':'none';
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalBackdrop').addEventListener('click',closeModal);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- 可点击概念词 ---------- */
+const terms={
+  quasi:{kicker:'KEY CONCEPT / 01',title:'准感官统计',badge:'Quasi-statistical Sense',
+    public:'人天生具备一种估计周围环境意见分布的能力。',
+    inner:'我们会不断扫视：谁在说、谁沉默、哪种声音更响——然后据此判断「大家怎么想」。',
+    insight:'诺依曼认为，这种判断<em>并非精确统计</em>，而是带有偏差的直觉。人们往往把「声音的大小」误当作「人数的多少」。',
+    tip:'这正是为什么<b>少数派一沉默，多数派就显得更强大</b>——声量被当作了人数。'},
+  isolation:{kicker:'KEY CONCEPT / 02',title:'孤立恐惧',badge:'Fear of Isolation',
+    public:'人是社会性动物，害怕被群体排斥、嘲笑或边缘化。',
+    inner:'「如果我说了，会不会没人理我？会不会被截图挂出来？」——这种预期让人主动闭嘴。',
+    insight:'诺依曼将其视为<em>沉默的螺旋的心理引擎</em>。表达不是免费的，人们会先在脑中预演社会惩罚。',
+    tip:'在新媒体环境中，这种恐惧被<b>点赞数、评论区、转发量</b>放大为可见的数字。'},
+  ignorance:{kicker:'KEY CONCEPT / 03',title:'多数无知',badge:'Pluralistic Ignorance',
+    public:'人们系统性高估了他人对主流意见的认同程度。',
+    inner:'「周围没人反对，应该就我一个人这么想吧」——其实很多人都在这样想。',
+    insight:'沉默制造了<em>虚假共识</em>：每个人都从别人的沉默中推断出「他们都不同意我」，于是更多沉默。',
+    tip:'打破它的方法很简单：<b>让一个少数派先开口</b>，往往能引出一批沉默者。'},
+  echo:{kicker:'KEY CONCEPT / 04',title:'同温层',badge:'Echo Chamber',
+    public:'算法倾向于推荐我们认同的内容，形成封闭的信息环境。',
+    inner:'我们以为自己在「看清世界」，其实只是被反复确认了原有的偏见。',
+    insight:'在新媒体中，同温层让螺旋<em>双重化</em>：既让少数派更易找到同伴，也让每个人更难接触到不同意见。',
+    tip:'沉默的螺旋在算法时代并未消失，而是被<b>重新编排</b>成了更精致的形态。'}
+};
+document.querySelectorAll('.term').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const d=terms[el.dataset.term];
+    if(d)openModal(d);
+  });
+});
+
+/* ---------- 理论侧栏点击展开 ---------- */
+document.querySelectorAll('.theory-item').forEach(it=>{
+  const original=it.querySelector('p').innerHTML;
+  const more=document.createElement('div');
+  more.className='ti-more';
+  more.textContent='↗ 点击查看完整讲解';
+  it.appendChild(more);
+  it.addEventListener('click',()=>{
+    const key=it.dataset.t;
+    const target=document.getElementById(key);
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    const d=terms[key];
+    const titles={
+      hero:['理论概览','NOELLE-NEUMANN, 1974'],
+      plaza:['意见气候','Opinion Climate'],
+      fear:['孤立恐惧','Fear of Isolation'],
+      spiral:['螺旋效应','The Spiral'],
+      ending:['新媒体语境','New Media']
+    };
+    if(key==='plaza'||key==='fear'||key==='ending'){
+      openModal({
+        kicker:'THEORY MODULE / '+key.toUpperCase(),
+        title:titles[key][0],badge:titles[key][1],
+        public:original.replace(/<[^>]+>/g,''),
+        inner:'点击页面中的交互元素，亲手验证这个理论。',
+        insight:key==='plaza'
+          ? '意见气候不是真实民意，而是<em>被感知到的民意</em>。两者的差距，正是沉默的螺旋的作用空间。'
+          : key==='fear'
+          ? '孤立恐惧驱动<em>自我审查</em>。人们不是在表达观点，而是在管理社会风险。'
+          : '算法既可能加剧螺旋，也可能让少数派<b>找到彼此</b>。技术从不站在某一方。',
+        tip:'继续体验下方章节，观察理论如何在交互中展开。'
+      });
+    }
+  });
+});
+
+/* ---------- Loader ---------- */
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('done'),650);
+});
+
+/* ---------- Reveal on scroll ---------- */
+const revealObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target)}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+/* ---------- Top bar progress + chapter + theory ---------- */
+const sections=['hero','plaza','fear','spiral','ending'].map(id=>document.getElementById(id));
+const progFill=document.getElementById('progFill');
+const progNum=document.getElementById('progNum');
+const navLinks=[...document.querySelectorAll('.chapters a')];
+const theoryItems=[...document.querySelectorAll('.theory-item')];
+const sectionTheory={hero:'hero',plaza:'plaza',fear:'fear',spiral:'spiral',ending:'ending'};
+
+function updateProgress(){
+  const h=document.documentElement;
+  const max=h.scrollHeight-h.clientHeight;
+  const p=max>0?Math.min(100,Math.round(h.scrollTop/max*100)):0;
+  progFill.style.width=p+'%';
+  progNum.textContent=String(p).padStart(2,'0')+'%';
+  // active section
+  let active=sections[0].id;
+  const mid=h.scrollTop+h.clientHeight*.45;
+  sections.forEach(s=>{if(s.offsetTop<=mid)active=s.id});
+  navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+active));
+  theoryItems.forEach(it=>it.classList.toggle('on',it.dataset.t===sectionTheory[active]));
+}
+window.addEventListener('scroll',updateProgress,{passive:true});
+window.addEventListener('resize',updateProgress);
+updateProgress();
+
+/* ---------- DPR canvas helper ---------- */
+function fitCanvas(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect();
+  cv.width=Math.max(1,Math.floor(r.width*dpr));
+  cv.height=Math.max(1,Math.floor(r.height*dpr));
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w:r.width,h:r.height,dpr};
+}
+
+/* ============================================================
+   HERO — 螺旋上升粒子
+   ============================================================ */
+const heroCv=document.getElementById('heroCanvas');
+let heroCtx,heroW,heroH,heroParticles=[];
+function initHero(){
+  const f=fitCanvas(heroCv);heroCtx=f.ctx;heroW=f.w;heroH=f.h;
+  heroParticles=[];
+  const N=560;
+  for(let i=0;i<N;i++){
+    const arm=i%3;
+    const t=Math.random();
+    heroParticles.push({
+      arm, t,
+      r:0.82+Math.random()*0.36,
+      spd:0.0007+Math.random()*0.0009,
+      phase:(Math.random()-.5)*0.25,
+      size:0.6+Math.random()*1.7,
+      tw:Math.random()*Math.PI*2,
+      gold:Math.random()<.55
+    });
+  }
+}
+function drawHero(time){
+  heroCtx.clearRect(0,0,heroW,heroH);
+  heroCtx.globalCompositeOperation='lighter';
+  const cx=heroW*.72, cy=heroH*.52;
+  const maxR=Math.min(heroW,heroH)*.42;
+  for(const p of heroParticles){
+    p.t+=p.spd; if(p.t>1)p.t-=1;
+    const t=p.t;
+    const ang=p.arm*(Math.PI*2/3)+t*Math.PI*6+p.phase+time*.00012;
+    const rad=maxR*(0.08+t*.92)*p.r;
+    const x=cx+Math.cos(ang)*rad;
+    const y=cy+(t-.5)*heroH*.95 - Math.sin(ang)*rad*.28;
+    const alpha=(.25+.75*Math.sin(t*Math.PI))*(.55+.45*Math.sin(p.tw+time*.002));
+    const c=p.gold?[217,178,106]:[87,214,200];
+    heroCtx.beginPath();
+    heroCtx.arc(x,y,p.size*(.6+t*.9),0,Math.PI*2);
+    heroCtx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${alpha*.75})`;
+    heroCtx.fill();
+    if(p.size>1.9){
+      heroCtx.beginPath();heroCtx.arc(x,y,p.size*3.2,0,Math.PI*2);
+      heroCtx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${alpha*.08})`;heroCtx.fill();
+    }
+  }
+  heroCtx.globalCompositeOperation='source-over';
+}
+initHero();
+
+/* ============================================================
+   CHAPTER 1 — 意见广场
+   ============================================================ */
+const crowd=document.getElementById('crowd');
+const voicesData=[
+  {type:'major',text:'支持禁止，宿舍区该清静点',inner:'其实我也点外卖，但看大家都说支持，我就不想当那个唱反调的人。',insight:'典型的<em>从众表达</em>：公开立场与私人偏好出现分离，因为孤立恐惧压过了真实想法。'},
+  {type:'minor',text:'反对，外卖是我的刚需',inner:'我真的觉得一刀切不合理……但说了两次没人听，算了。',insight:'少数派在<em>意见气候</em>中感知到劣势后，表达意愿下降，逐步走向沉默。'},
+  {type:'major',text:'支持，安全更重要',inner:'消防安全确实要注意，这个我真心支持。',insight:'当个人观点与环境主流一致时，表达成本最低，也最容易被放大。'},
+  {type:'major',text:'支持，楼道全是外卖盒',inner:'每次经过都踩到汤汁，实在受不了了。',insight:'可见的「环境问题」成为多数派立场的<em>证据</em>，进一步巩固其合理性。'},
+  {type:'minor',text:'反对，可以划专门区域啊',inner:'明明有折中方案，为什么没人提？我说了怕被说事多。',insight:'<em>多数无知</em>：少数派高估了 opponents 的力量，低估了潜在同盟。'},
+  {type:'major',text:'支持，agree',inner:'其实我没太想清楚，但既然大家都同意，跟着说总没错。',insight:'<em>低调从众</em>：不假思索地附和，是螺旋扩张最隐秘的燃料。'},
+  {type:'minor',text:'反对，别一刀切',inner:'我希望有人能站出来一起说，只要多一个人，我就敢再发声。',insight:'沉默的螺旋中，<em>同盟者的存在</em>是打破沉默的关键变量。'},
+  {type:'major',text:'支持，早就该管管了',inner:'早就看不惯了，终于有人说出我的心声。',insight:'当意见成为主流，表达者获得<em>社会认同</em>，声音越来越响亮。'},
+  {type:'major',text:'支持，噪声太大',inner:'晚上十一点还有人敲门取餐，真的崩溃。',insight:'多数派亲身经验与立场相互印证，形成<em>自我强化的循环</em>。'},
+  {type:'minor',text:'反对，我懒得出门',inner:'说实话是我懒……但这也是需求啊，说出来好像很丢人。',insight:'当理由显得「不够正当」，少数派会因<em>预期被嘲笑</em>而自我审查。'},
+  {type:'major',text:'支持，赞成禁止',inner:'我没仔细看通知，但同学们都支持，那应该是对的吧。',insight:'<em>意见气候</em>提供了认知捷径：把「多数人同意」当作「正确」的替代指标。'},
+  {type:'major',text:'支持，卫生问题严重',inner:'作为学生代表我得带头表态，不能显得犹豫。',insight:'意见领袖的公开表态，会显著影响周围人的<em>表达判断</em>。'}
+];
+let personEls=[];
+function buildCrowd(){
+  crowd.innerHTML='';personEls=[];
+  voicesData.forEach((v,i)=>{
+    const el=document.createElement('div');
+    el.className='person '+v.type;
+    el.innerHTML=`<div class="bubble">${v.text}</div><div class="dot">${v.type==='major'?'赞':'反'}</div><div class="tag">${v.type==='major'?'支持':'反对'}</div>`;
+    el.addEventListener('click',()=>{
+      const silent=el.classList.contains('silent');
+      document.getElementById('plazaStatus').textContent=
+        `正在查看第 ${i+1} 位（${v.type==='major'?'多数派':'少数派'}）${silent?'· 已沉默':''} 的完整档案`;
+      openModal({
+        kicker:`VOICE PROFILE / 0${i+1}`,
+        title:`广场上的第 ${i+1} 个人`,
+        badge:v.type==='major'?'多数派 · 支持禁止':'少数派 · 反对禁止',
+        badgeType:v.type,
+        public:v.text,
+        inner:silent?'「……（已经不愿再解释）」':v.inner,
+        insight:v.insight,
+        tip:silent
+          ? 'TA 已经沉默。<b>「看起来」的意见分布，就是这样被沉默改写的。</b>'
+          : '点击「让少数派沉默」，再回来看看 TA 的内心独白会怎样变化。'
+      });
+    });
+    crowd.appendChild(el);personEls.push({el,type:v.type});
+  });
+}
+function updateMeters(){
+  let mg=0,mc=0,tg=0,tc=0;
+  personEls.forEach(p=>{
+    if(p.type==='major'){tg++;if(!p.el.classList.contains('silent'))mg++;}
+    else{tc++;if(!p.el.classList.contains('silent'))mc++;}
+  });
+  const total=mg+mc||1;
+  const g=Math.round(mg/total*100),c=100-g;
+  document.getElementById('barGold').style.width=g+'%';
+  document.getElementById('barCyan').style.width=c+'%';
+  document.getElementById('mGold').textContent=g+'%';
+  document.getElementById('mCyan').textContent=c+'%';
+}
+buildCrowd();
+
+document.getElementById('btnMinorSilent').addEventListener('click',()=>{
+  personEls.filter(p=>p.type==='minor').forEach(p=>p.el.classList.add('silent'));
+  updateMeters();
+  document.getElementById('plazaStatus').textContent=
+    '少数派沉默后，「可见声量」瞬间倾斜——即使他们的真实人数一点没变。';
+});
+document.getElementById('btnMajorLouder').addEventListener('click',()=>{
+  personEls.filter(p=>p.type==='major').forEach(p=>{
+    p.el.querySelector('.dot').style.transform='scale(1.18)';
+    p.el.querySelector('.dot').style.boxShadow='0 0 26px rgba(217,178,106,.75)';
+  });
+  document.getElementById('plazaStatus').textContent='多数派声音被放大，广场看起来「意见一致」。';
+});
+document.getElementById('btnResetPlaza').addEventListener('click',()=>{
+  personEls.forEach(p=>{
+    p.el.classList.remove('silent');
+    const d=p.el.querySelector('.dot');d.style.transform='';d.style.boxShadow='';
+  });
+  updateMeters();
+  document.getElementById('plazaStatus').textContent='广场已重置。点击任意头像，查看 TA 的真实想法。';
+});
+
+/* ============================================================
+   CHAPTER 2 — 孤立恐惧滑块
+   ============================================================ */
+const voicesBox=document.getElementById('voices');
+const voiceLines=[
+  '我不同意，但我怕说出来被当成异类。',
+  '其实我挺想表达的，可是没人附和就算了。',
+  '如果我说了，会不会被截图发出去？',
+  '这个观点我认同，但我选择留在心里。',
+  '我羡慕那些敢说的人，我做不到。',
+  '大家都不说，我说不是自讨没趣吗？',
+  '我错了——我不该因为害怕就闭嘴。',
+  '只要多一个人站出来，我就敢跟着说。',
+  '沉默让我安全，也让我越来越孤独。',
+  '我想，真实的声音不该消失。'
+];
+for(let i=0;i<10;i++){
+  const d=document.createElement('div');d.className='voice';d.style.cursor='pointer';
+  d.addEventListener('click',()=>{
+    const isOff=d.classList.contains('off');
+    openModal({
+      kicker:`MINORITY VOICE / 0${i+1}`,
+      title:`第 ${i+1} 位少数派`,
+      badge:isOff?'当前状态：沉默':'当前状态：愿意发声',
+      badgeType:isOff?'':'minor',
+      public:isOff?'「……（选择沉默）」':'「我想说出我的看法。」',
+      inner:voiceLines[i],
+      insight:isOff
+        ? '恐惧让表达意愿归零。在<em>意见气候</em>压力下，自我保护压过了表达欲。'
+        : '即使恐惧存在，仍有人选择发声。<em>同盟者与匿名性</em>能降低表达成本。',
+      tip:isOff?'拖动滑块降低孤立恐惧，看看 TA 会不会重新开口。':'拖动滑块升高孤立恐惧，观察 TA 何时沉默。'
+    });
+  });
+  voicesBox.appendChild(d);
+}
+const voiceEls=[...voicesBox.children];
+const fearRange=document.getElementById('fearRange');
+const fearOut=document.getElementById('fearOut');
+const fearResult=document.getElementById('fearResult');
+function updateFear(){
+  const v=+fearRange.value;
+  fearOut.textContent=v+'%';
+  const willing=Math.max(1,Math.round(10*(1-v/100)*0.9+ (v<30?1:0)));
+  const w=Math.min(10,willing);
+  voiceEls.forEach((el,i)=>el.classList.toggle('off',i>=w));
+  let desc;
+  if(v<30)desc=`仍有 <b>${w}/10</b> 人愿意表达，意见市场保持多元。`;
+  else if(v<65)desc=`降到 <b>${w}/10</b> 人。少数派开始犹豫，声音变弱。`;
+  else desc=`<span class="warn">仅剩 <b class="warn">${w}/10</b> 人敢说。</span> 沉默正在占据上风。`;
+  fearResult.innerHTML=desc;
+}
+fearRange.addEventListener('input',updateFear);
+updateFear();
+
+/* ============================================================
+   CHAPTER 3 — 螺旋动画
+   ============================================================ */
+const spCv=document.getElementById('spiralCanvas');
+let spCtx,spW,spH;
+const stages=[
+  {label:'STAGE 0 / 意见分歧',title:'起初，两种声音并存',desc:'广场上同时存在两种意见。每个人都在观察，别人是如何表达的。'},
+  {label:'STAGE 1 / 感知气候',title:'人们开始感知失衡',desc:'少数派察觉到自己的声音较弱，担心被孤立；多数派则更加自信。'},
+  {label:'STAGE 2 / 沉默蔓延',title:'一个接一个地沉默',desc:'少数派陆续闭嘴，看起来支持某方的人越来越多，沉默具有传染性。'},
+  {label:'STAGE 3 / 多数加固',title:'优势意见显得更强大',desc:'留下的多是同一声音，从众压力加剧，中立者也倾向于附和多数。'},
+  {label:'STAGE 4 / 螺旋锁定',title:'声音被螺旋吞没',desc:'少数意见几乎从公共视野消失——不是不存在，而是不再被听见。'}
+];
+let spParticles=[];
+function initSpiral(){
+  const f=fitCanvas(spCv);spCtx=f.ctx;spW=f.w;spH=f.h;
+  spParticles=[];
+  const N=460;
+  for(let i=0;i<N;i++){
+    spParticles.push({
+      arm:i%3,
+      t:Math.random(),
+      minor:Math.random()<.38,
+      off:(Math.random()-.5)*0.3,
+      sz:1+Math.random()*1.7,
+      spd:0.00025+Math.random()*0.0002,
+      linger:Math.random() // 沉默顺序
+    });
+  }
+}
+let spStage=0,spProg=0,spPlaying=false;
+function drawSpiral(dt){
+  spCtx.clearRect(0,0,spW,spH);
+  spCtx.globalCompositeOperation='lighter';
+  const cx=spW*.5,cy=spH*.52;
+  const maxR=Math.min(spW,spH)*.4;
+  const target=spStage;
+  spProg+=(target-spProg)*Math.min(1,dt*2.2);
+  const s=spProg; // 0..4
+  for(const p of spParticles){
+    p.t+=p.spd*(1+s*.3);if(p.t>1)p.t-=1;
+    const silentTh=(p.linger)*4; // 该粒子在哪个阶段沉默
+    const isSilent=p.minor && s>silentTh;
+    const ang=p.arm*(Math.PI*2/3)+p.t*Math.PI*6+s*.5+p.off;
+    // 螺旋半径随阶段收缩/扩张
+    let rad=maxR*(0.16+p.t*.84);
+    if(p.minor)rad*=(1-s*.055); else rad*=(1+s*.035);
+    if(isSilent)rad*=(1-.25*Math.min(1,s-silentTh));
+    const x=cx+Math.cos(ang)*rad;
+    const y=cy+(p.t-.5)*spH*.88 - Math.sin(ang)*rad*.22;
+    let alpha=.35+.5*Math.sin(p.t*Math.PI);
+    let col=p.minor?[87,214,200]:[217,178,106];
+    if(isSilent){col=[110,120,140];alpha*=.18;}
+    else if(!p.minor)alpha*=(1+s*.12);
+    spCtx.beginPath();
+    spCtx.arc(x,y,p.sz*(isSilent?.7:1),0,Math.PI*2);
+    spCtx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${Math.min(1,alpha)})`;
+    spCtx.fill();
+  }
+  // 中心螺旋线
+  spCtx.beginPath();
+  for(let i=0;i<180;i++){
+    const t=i/179;
+    const ang=t*Math.PI*7+s*.3;
+    const rad=maxR*(0.05+t*.92);
+    const x=cx+Math.cos(ang)*rad;
+    const y=cy+(t-.5)*spH*.9-Math.sin(ang)*rad*.22;
+    i?spCtx.lineTo(x,y):spCtx.moveTo(x,y);
+  }
+  spCtx.strokeStyle='rgba(217,178,106,.10)';spCtx.lineWidth=1;spCtx.stroke();
+  spCtx.globalCompositeOperation='source-over';
+}
+function setStage(i){
+  spStage=Math.max(0,Math.min(4,i));
+  const d=stages[spStage];
+  document.getElementById('spiralStageLabel').textContent=d.label;
+  document.getElementById('spiralTitle').textContent=d.title;
+  document.getElementById('spiralDesc').textContent=d.desc;
+  document.querySelectorAll('#spiralSteps .step').forEach(s=>s.classList.toggle('on',+s.dataset.i===spStage));
+}
+document.querySelectorAll('#spiralSteps .step').forEach(s=>{
+  s.addEventListener('click',()=>{spPlaying=false;updatePlayIcon();setStage(+s.dataset.i)});
+});
+const spPlay=document.getElementById('spiralPlay');
+function updatePlayIcon(){
+  spPlay.innerHTML=spPlaying
+    ?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+    :'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+}
+spPlay.addEventListener('click',()=>{spPlaying=!spPlaying;updatePlayIcon()});
+document.getElementById('spiralReset').addEventListener('click',()=>{spPlaying=false;setStage(0);spProg=0;updatePlayIcon()});
+
+/* ============================================================
+   ENDING — 漂浮光点
+   ============================================================ */
+const endCv=document.getElementById('endCanvas');
+let endCtx,endW,endH,endPts=[];
+function initEnd(){
+  const f=fitCanvas(endCv);endCtx=f.ctx;endW=f.w;endH=f.h;
+  endPts=[];
+  for(let i=0;i<150;i++){
+    endPts.push({x:Math.random()*endW,y:Math.random()*endH,r:.5+Math.random()*1.6,v:.05+Math.random()*.18,gold:Math.random()<.5,tw:Math.random()*6.28});
+  }
+}
+function drawEnd(time){
+  endCtx.clearRect(0,0,endW,endH);
+  endCtx.globalCompositeOperation='lighter';
+  for(const p of endPts){
+    p.y-=p.v;if(p.y<-5){p.y=endH+5;p.x=Math.random()*endW}
+    const a=.25+.35*Math.sin(p.tw+time*.001);
+    const c=p.gold?[217,178,106]:[87,214,200];
+    endCtx.beginPath();endCtx.arc(p.x,p.y,p.r,0,6.28);
+    endCtx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${a})`;endCtx.fill();
+  }
+  endCtx.globalCompositeOperation='source-over';
+}
+initEnd();
+initSpiral();
+
+/* ---------- resize ---------- */
+let rzT;
+window.addEventListener('resize',()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>{initHero();initSpiral();initEnd()},180);
+});
+
+/* ---------- master animation loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  drawHero(now);
+  drawSpiral(dt);
+  drawEnd(now);
+  if(spPlaying){
+    spTimer+=dt;
+    if(spTimer>2.0){spTimer=0;setStage(spStage>=4?0:spStage+1)}
+  }
+  requestAnimationFrame(loop);
+}
+let spTimer=0;
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
